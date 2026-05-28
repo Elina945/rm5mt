@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五年级 RM 钱币练习 (含算草框)</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #eef2f3; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        
+        /* 主容器：左右布局 */
+        .main-wrapper { display: flex; gap: 20px; max-width: 1200px; width: 100%; }
+
+        /* 左侧：题目区 */
+        .quiz-container { flex: 1.2; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); height: fit-content; }
+        
+        /* 右侧：算草区 */
+        .scratch-container { flex: 0.8; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; position: sticky; top: 20px; height: 85vh; }
+
+        h1 { text-align: center; color: #2c3e50; margin-top: 0; font-size: 1.5em; }
+        .desc { text-align: center; color: #7f8c8d; font-size: 0.9em; margin-bottom: 20px; }
+
+        /* 题目样式 */
+        .question-item { margin-bottom: 15px; padding: 12px; border-bottom: 1px solid #eee; display: flex; align-items: center; transition: 0.3s; }
+        .q-text { flex: 1; font-size: 1.05em; font-weight: 500; }
+        .q-input-wrapper { white-space: nowrap; }
+        .q-input { width: 90px; padding: 8px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em; text-align: right; }
+        .q-input:focus { border-color: #3498db; outline: none; }
+
+        /* 算草纸样式 */
+        .scratch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        #scratch-pad { flex: 1; width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 10px; font-family: 'Courier New', Courier, monospace; font-size: 1.2em; line-height: 1.5; resize: none;
+            /* 方格纸背景 */
+            background-image: linear-gradient(#e1e1e1 1px, transparent 1px), linear-gradient(90deg, #e1e1e1 1px, transparent 1px);
+            background-size: 25px 25px;
+            background-color: #fff;
+        }
+
+        /* 按钮样式 */
+        .controls { text-align: center; margin-top: 20px; }
+        button { padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 6px; margin: 5px; color: white; }
+        #submit-btn { background-color: #27ae60; }
+        #reset-btn { background-color: #3498db; }
+        .clear-btn { background-color: #e67e22; padding: 5px 10px; font-size: 0.8em; }
+
+        /* 结果反馈 */
+        .correct { background-color: #d4edda; }
+        .wrong { background-color: #f8d7da; }
+        .feedback { font-size: 0.8em; margin-left: 8px; font-weight: bold; }
+        #result { text-align: center; font-size: 1.2em; margin-top: 15px; font-weight: bold; color: #2c3e50; }
+
+        /* 手机适配 */
+        @media (max-width: 900px) {
+            .main-wrapper { flex-direction: column; }
+            .scratch-container { position: static; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="quiz-container">
+        <h1>💰 RM 钱币综合练习</h1>
+        <p class="desc">五年级数学：加、减、乘、除 (共 15 题)</p>
+        
+        <div id="quiz-list"></div>
+
+        <div class="controls">
+            <button id="submit-btn" onclick="checkAnswers()">提交并检查</button>
+            <button id="reset-btn" onclick="initQuiz()">刷新题目</button>
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <div class="scratch-container">
+        <div class="scratch-header">
+            <strong>📝 算草框 (可在此对齐数位)</strong>
+            <button class="clear-btn" onclick="clearScratch()">清空算草</button>
+        </div>
+        <textarea id="scratch-pad" placeholder="在此输入算式...&#10;例如：&#10;  12.50&#10;+  3.75&#10;-------&#10;  16.25"></textarea>
+        <p style="font-size: 0.8em; color: #95a5a6; margin-top: 5px;">* 使用等宽字体，方便小数点对齐</p>
+    </div>
+</div>
+
+<script>
+    let questionsData = [];
+
+    // 生成逻辑：确保除法能除尽，加减符合五年级难度
+    function generateQuestion() {
+        const ops = ['+', '-', '*', '/'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let qText = '', ans = 0;
+
+        if (op === '+') {
+            let a = (Math.random() * 80 + 10).toFixed(2);
+            let b = (Math.random() * 50 + 5).toFixed(2);
+            qText = `RM ${a} + RM ${b}`;
+            ans = (parseFloat(a) + parseFloat(b)).toFixed(2);
+        } else if (op === '-') {
+            let a = (Math.random() * 100 + 100).toFixed(2);
+            let b = (Math.random() * 80 + 1).toFixed(2);
+            qText = `RM ${a} - RM ${b}`;
+            ans = (parseFloat(a) - parseFloat(b)).toFixed(2);
+        } else if (op === '*') {
+            let a = (Math.random() * 20 + 2).toFixed(2);
+            let b = Math.floor(Math.random() * 9) + 2;
+            qText = `RM ${a} × ${b}`;
+            ans = (parseFloat(a) * b).toFixed(2);
+        } else {
+            let b = Math.floor(Math.random() * 7) + 2;
+            let ansVal = (Math.random() * 15 + 2).toFixed(2);
+            let a = (parseFloat(ansVal) * b).toFixed(2);
+            qText = `RM ${a} ÷ ${b}`;
+            ans = parseFloat(ansVal).toFixed(2);
+        }
+        return { qText, ans };
+    }
+
+    function initQuiz() {
+        const list = document.getElementById('quiz-list');
+        const resDiv = document.getElementById('result');
+        list.innerHTML = '';
+        resDiv.innerHTML = '';
+        questionsData = [];
+
+        for (let i = 0; i < 15; i++) {
+            const data = generateQuestion();
+            questionsData.push(data);
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.id = `item${i}`;
+            div.innerHTML = `
+                <div class="q-text">${i+1}. ${data.qText} = </div>
+                <div class="q-input-wrapper">
+                    RM <input type="number" step="0.01" class="q-input" id="ans${i}">
+                    <span id="mark${i}" class="feedback"></span>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        questionsData.forEach((data, i) => {
+            const val = document.getElementById(`ans${i}`).value;
+            const mark = document.getElementById(`mark${i}`);
+            const item = document.getElementById(`item${i}`);
+            
+            if (val && parseFloat(val).toFixed(2) === data.ans) {
+                score++;
+                item.className = 'question-item correct';
+                mark.innerHTML = '✓';
+                mark.style.color = '#27ae60';
+            } else {
+                item.className = 'question-item wrong';
+                mark.innerHTML = `✗ (正确: ${data.ans})`;
+                mark.style.color = '#e74c3c';
+            }
+        });
+        document.getElementById('result').innerHTML = `得分: ${score} / 15`;
+    }
+
+    function clearScratch() {
+        if(confirm("确定要清空算草吗？")) {
+            document.getElementById('scratch-pad').value = '';
+        }
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
